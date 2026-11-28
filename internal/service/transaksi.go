@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"seduhpoint/internal/config" 
+	"seduhpoint/internal/config"
 	"seduhpoint/internal/model"
 	"seduhpoint/internal/repository"
 )
@@ -38,7 +38,7 @@ type PermintaanCheckout struct { //formulir pesanan, nanti dikirim ke handler is
 }
 
 // Pratinjau: hasil hitung + data pendukung untuk ditampilkan di halaman kasir.
-type Pratinjau struct { // ada request service ditampilin 
+type Pratinjau struct { // ada request service ditampilin
 	Hasil   Hasil
 	Items   []Item
 	Member  *model.Member
@@ -55,12 +55,12 @@ func (s *TransaksiService) sekarang() time.Time {
 	}
 	return time.Now().In(config.WIB)
 }
+
 //ngasih fungsi buat ngasih waktu sekarang di transaksi
 
-
 // lebih ke admin buat promo ada list yang aktif , "tampilan promo"
-//ngubah promo yang diubah dari admin ke bentuk siap hitung, 
-//admin mbuat promo ke database terus masuk ke siap hitung 
+// ngubah promo yang diubah dari admin ke bentuk siap hitung,
+// admin mbuat promo ke database terus masuk ke siap hitung
 func keAktif(p model.Promo) PromoAktif {
 	a := PromoAktif{ID: p.ID, Nama: p.Nama, Jenis: p.Jenis, Persen: p.NilaiPersen.Int64, Nominal: p.NilaiNominal.Int64,
 		MinBelanja: p.MinBelanja.Int64, ProdukTarget: map[int]bool{}, KategoriTarget: map[int]bool{}}
@@ -73,9 +73,9 @@ func keAktif(p model.Promo) PromoAktif {
 	return a
 }
 
-
 // PromoSaatIni: promo yang berlaku di cabang pada tanggal & jam (WIB) sekarang.
-//  patokannya tanggal sama jam sekarang, sama disesuaikan sama cabang
+//
+//	patokannya tanggal sama jam sekarang, sama disesuaikan sama cabang
 func (s *TransaksiService) PromoSaatIni(ctx context.Context, cabangID int) ([]model.Promo, error) {
 	now := s.sekarang()
 	semua, err := s.PromoRepo.BerlakuUntuk(ctx, cabangID, now)
@@ -231,9 +231,9 @@ func (s *TransaksiService) Pratinjau(ctx context.Context, p PermintaanCheckout) 
 // Jika dua request Bayar berjalan bersamaan (tombol ditekan berkali-kali, atau dua kasir di cabang yang sama
 // mendapat nomor transaksi yang sama), MySQL menolak salah satunya. Request itu dicoba lagi; pada percobaan
 // berikutnya token yang sama sudah tersimpan sehingga transaksi yang ada dikembalikan, bukan error 500.
-//buat checkout maksimal percobaan ada 3 , publik bisa dipake di handler
+// buat checkout maksimal percobaan ada 3 , publik bisa dipake di handler
 func (s *TransaksiService) Checkout(ctx context.Context, p PermintaanCheckout) (int64, error) {
-	const maksPercobaan = 3 //dikopii ada 2 kasir misal, 2 kasih ini nginputin stok sisa 1 karen bentrok dicoba lagi maksimal 3 kali 
+	const maksPercobaan = 3 //dikopii ada 2 kasir misal, 2 kasih ini nginputin stok sisa 1 karen bentrok dicoba lagi maksimal 3 kali
 	//misal kasir ada2 nah masing masing kasir ada 3 kali percobaan kalo 1-2 itu gagal nah coba 3 kali nya berhasil tapi cepet cepetan
 	for percobaan := 1; ; percobaan++ {
 		id, err := s.checkout(ctx, p)
@@ -245,8 +245,8 @@ func (s *TransaksiService) Checkout(ctx context.Context, p PermintaanCheckout) (
 
 //sifatnya private bisa di pake di servidce
 
-// tugasnya ngerjain 1 kali checkout dari awal sampe simpan jadi riwayat, ini nanti fungsinya ngeksekusi yang publik 
-// kalo misal 2 itu nanti diekseskusi disini 
+// tugasnya ngerjain 1 kali checkout dari awal sampe simpan jadi riwayat, ini nanti fungsinya ngeksekusi yang publik
+// kalo misal 2 itu nanti diekseskusi disini
 func (s *TransaksiService) checkout(ctx context.Context, p PermintaanCheckout) (int64, error) { //membawa data pesanan dari kasir.mengembalikan ID transaksi
 	var trxID int64
 	err := repository.WithTx(ctx, s.DB, func(tx *sql.Tx) error { //Membuka database transaction
@@ -349,7 +349,7 @@ type Struk struct {
 
 // Struk: transaksi cabang lain dijawab "tidak ditemukan" (404), bukan 403,
 // supaya kasir tidak bisa menebak transaksi mana saja yang ada (materi #12).
-//mengambil data untuk halaman struk
+// mengambil data untuk halaman struk
 func (s *TransaksiService) Struk(ctx context.Context, u model.Pengguna, id int) (Struk, error) {
 	var st Struk //Menyiapkan tempat penyimpanan data
 	var err error
@@ -377,7 +377,6 @@ func (s *TransaksiService) Struk(ctx context.Context, u model.Pengguna, id int) 
 func (s *TransaksiService) Daftar(ctx context.Context, cabangID int, tgl time.Time) ([]model.Transaksi, error) {
 	return s.Repo.Semua(ctx, cabangID, tgl) //mengambil riwayat transaksi
 }
-
 
 // Struk()	Daftar()
 // Mengambil satu transaksi.	Mengambil banyak transaksi.
@@ -414,7 +413,7 @@ type Dampak struct { //menyiapkan ringkasan akibat pembatalan
 }
 
 func (s *TransaksiService) DampakBatal(ctx context.Context, id int) (Dampak, error) {
-	var d Dampak //menghitung dampak pembatalan transaksi.
+	var d Dampak                                             //menghitung dampak pembatalan transaksi.
 	mutasi, err := s.PoinRepo.MutasiTransaksi(ctx, s.DB, id) //Mengambil riwayat perubahan poin
 	if err != nil {
 		return d, err
@@ -501,12 +500,12 @@ func (s *TransaksiService) Batalkan(ctx context.Context, u model.Pengguna, id in
 					return err
 				}
 			case "TUKAR": // kembalikan ke lot asal; lot yang sudah lewat masa berlaku tetap kedaluwarsa
-			//Jika jenisnya TUKAR: Artinya member sebelumnya menggunakan poin untuk mendapatkan potongan pembayaran.
-			//Ketika transaksi dibatalkan, poin yang digunakan akan dikembalikan ke lot asal jika masih memenuhi aturan.
+				//Jika jenisnya TUKAR: Artinya member sebelumnya menggunakan poin untuk mendapatkan potongan pembayaran.
+				//Ketika transaksi dibatalkan, poin yang digunakan akan dikembalikan ke lot asal jika masih memenuhi aturan.
 				status, kembali := StatusLotKembali(l, now)
 				if !kembali {
 					continue
-				} 
+				}
 				//Sistem menentukan apakah lot masih bisa menerima pengembalian.
 				//Kalau bisa, sisa poin diperbarui dan mutasi KEMBALI dicatat.
 				if err := s.PoinRepo.UbahSisaLot(ctx, tx, l.ID, l.PoinSisa-m.Jumlah, status); err != nil {
