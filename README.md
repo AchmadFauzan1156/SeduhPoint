@@ -150,17 +150,10 @@ mysql -u root --default-character-set=utf8mb4 -e "source db/seduhpoint.sql"
 File `db/seduhpoint.sql` membuat database, seluruh tabel, dan data contoh. Untuk mengulang dari awal, jalankan
 `mysql -u root -e "DROP DATABASE IF EXISTS seduhpoint"` lebih dulu. Tambahkan `-p` jika user MySQL memakai password.
 
-Sudah punya database `seduhpoint` dari versi sebelumnya? Cukup tambahkan tabel `sessions` tanpa menghapus data:
-
-```sql
-CREATE TABLE IF NOT EXISTS sessions (
-  token       VARCHAR(64) PRIMARY KEY,
-  pengguna_id INT NOT NULL,
-  expires_at  DATETIME NOT NULL,
-  FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE CASCADE,
-  INDEX idx_sessions_pengguna (pengguna_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+Sudah punya database `seduhpoint` dari versi sebelumnya? Datanya tidak perlu dihapus. Jalankan perintah di
+[db/README.md](db/README.md#memperbarui-database-lama) untuk menambahkan yang belum ada: tabel `sessions` dan
+kolom `transaksi_item.nama_produk`. Tanpa kolom itu, checkout dan halaman struk akan error. Penjelasan tiap tabel
+juga ada di file tersebut.
 
 <details>
 <summary>Perintah <code>mysql</code> tidak dikenali?</summary>
@@ -272,6 +265,8 @@ flowchart LR
   penguncian baris, sehingga aman dipakai beberapa kasir sekaligus.
 - Nilai uang disimpan sebagai bilangan bulat rupiah. Data master memakai soft delete, transaksi batal tetap
   tersimpan, dan riwayat mutasi poin tidak pernah diubah.
+- Struk menyimpan salinan nama dan harga menu saat transaksi (`transaksi_item.nama_produk` dan `harga_satuan`),
+  jadi mengubah produk tidak mengubah struk lama.
 
 ## Struktur proyek
 
@@ -285,7 +280,9 @@ SeduhPoint/
 │   ├── service/           aturan bisnis, validasi, perhitungan promo & poin
 │   ├── handler/           handler HTTP dan helper template
 │   └── middleware/        logging, batas ukuran body, RequireLogin, RequireRole
-├── db/seduhpoint.sql      database, tabel, dan data contoh
+├── db/
+│   ├── seduhpoint.sql     database, tabel, dan data contoh
+│   └── README.md          cara impor, daftar tabel, dan pembaruan database lama
 ├── docs/                  aturan bisnis, hasil simulasi pengujian, dan akun uji
 ├── templates/             template HTML per halaman
 └── static/                CSS, JavaScript, logo, foto menu
