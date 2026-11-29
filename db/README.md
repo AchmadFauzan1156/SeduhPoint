@@ -2,7 +2,7 @@
 
 Semua query database ada di satu file, [`seduhpoint.sql`](seduhpoint.sql):
 
-- **Bagian 1**: membuat database `seduhpoint` dan 15 tabel.
+- **Bagian 1**: membuat database `seduhpoint` dan 16 tabel.
 - **Bagian 2**: data contoh, yaitu 3 cabang, akun admin dan kasir, 7 menu, 2 member, dan 4 promo.
 
 Bisa dipakai di MySQL 8 atau MariaDB 10.6+.
