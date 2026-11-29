@@ -167,6 +167,7 @@ CREATE TABLE transaksi_item (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   transaksi_id  INT NOT NULL,
   produk_id     INT NOT NULL,
+  nama_produk   VARCHAR(100) NOT NULL,   -- snapshot nama saat transaksi
   qty           INT NOT NULL CHECK (qty > 0),
   harga_satuan  BIGINT NOT NULL,   -- snapshot harga saat transaksi
   FOREIGN KEY (transaksi_id) REFERENCES transaksi(id),
